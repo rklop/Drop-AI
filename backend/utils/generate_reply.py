@@ -1,0 +1,40 @@
+# utils/generate_reply.py
+
+import os
+import json
+from google.generativeai import GenerativeModel
+
+gemini_model = GenerativeModel("gemini-2.5-flash")
+
+def generate_reply(user_data, email_data):
+    email_data = json.loads(email_data)
+
+    sender = email_data['sender']['name']
+    subject = email_data['subject']
+    original_message = email_data['payload']['parts'][0]['parts'][0]['content']
+
+    context = f"""
+    Original email:
+    From: {sender}
+    Subject: {subject}
+    Message: {original_message}
+
+    User data:
+    {json.dumps(user_data, indent=2)}
+
+    Generate a professional and contextually appropriate reply to this email.
+    The reply should:
+    1. Address the sender by name
+    2. Reference the original email's content
+    3. Provide a clear and concise response
+    4. Use a tone appropriate for the email's context
+    5. Include any necessary information from the user data
+    6. End with a suitable sign-off
+    7. Not include any private information like address, phone number, driver's license ID, etc.
+    """
+
+    response = gemini_model.generate_content(context)
+    
+    reply_text = response.text.strip()
+    print(reply_text)
+    return reply_text
